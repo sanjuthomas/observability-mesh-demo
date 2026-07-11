@@ -1,0 +1,65 @@
+server:
+  port: 9099
+
+spring:
+  application:
+    name: petstore-service
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/petstore}
+  data:
+    mongodb:
+      auto-index-creation: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      access: unrestricted
+  health:
+    mongodb:
+      enabled: true
+  observations:
+    http:
+      server:
+        requests:
+          enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      # Histograms + percentile gauges for latency SLOs (p50/p95/p99)
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+      # Latency SLO bucket boundaries (seconds) for Prometheus histogram_quantile
+      slo:
+        http.server.requests: 25ms, 50ms, 100ms, 200ms, 500ms, 1s, 2s
+    enable:
+      jvm: true
+      process: true
+      system: true
+      http: true
+  otlp:
+    metrics:
+      export:
+        # Disabled locally; enabled in Compose against otel-collector
+        enabled: ${OTEL_METRICS_EXPORT_ENABLED:false}
+        url: ${OTEL_EXPORTER_OTLP_METRICS_URL:http://localhost:4318/v1/metrics}
+        step: ${OTEL_METRIC_EXPORT_STEP:10s}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.observabilitymesh.petstore: INFO

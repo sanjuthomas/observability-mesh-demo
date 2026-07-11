@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules-sloth/*.yml
+
+scrape_configs:
+  # Primary path: OTel Collector (scrapes Petstore + receives OTLP, re-exposes :8889)
+  - job_name: otel-collector
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["otel-collector:8889"]
+        labels:
+          collector: otel
+
+  # Direct scrape kept as a fallback / debug target
+  - job_name: petstore-direct
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["petstore:9099"]
+        labels:
+          application: petstore-service
+          service: petstore

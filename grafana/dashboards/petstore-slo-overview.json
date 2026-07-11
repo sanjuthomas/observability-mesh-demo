@@ -1,0 +1,479 @@
+{
+  "annotations": { "list": [] },
+  "description": "Petstore OpenSLO / Sloth overview — success and latency SLOs (30-day rolling, 99.99%).",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    { "title": "SLO author", "url": "http://localhost:9090/ui/", "type": "link", "icon": "external link" },
+    { "title": "SLO provisioner", "url": "http://localhost:9097/ui/", "type": "link", "icon": "external link" }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "All provisioned Petstore SLOs",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "displayMode": "auto" }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Objective" },
+            "properties": [{ "id": "unit", "value": "percentunit" }, { "id": "decimals", "value": 4 }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Current error ratio (5m)" },
+            "properties": [
+              { "id": "unit", "value": "percentunit" },
+              { "id": "decimals", "value": 4 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 0.0001 },
+                    { "color": "red", "value": 0.001 }
+                  ]
+                }
+              },
+              { "id": "custom.displayMode", "value": "color-background" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Burn rate (5m)" },
+            "properties": [
+              { "id": "unit", "value": "none" },
+              { "id": "decimals", "value": 2 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "yellow", "value": 1 },
+                    { "color": "red", "value": 14.4 }
+                  ]
+                }
+              },
+              { "id": "custom.displayMode", "value": "color-background" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Budget remaining" },
+            "properties": [
+              { "id": "unit", "value": "percentunit" },
+              { "id": "decimals", "value": 2 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "red", "value": null },
+                    { "color": "yellow", "value": 0.25 },
+                    { "color": "green", "value": 0.5 }
+                  ]
+                }
+              },
+              { "id": "custom.displayMode", "value": "color-background" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "showHeader": true,
+        "sortBy": [{ "displayName": "SLO", "desc": false }]
+      },
+      "targets": [
+        {
+          "expr": "sloth_slo_info{sloth_service=\"petstore\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "INFO"
+        },
+        {
+          "expr": "slo:objective:ratio{sloth_service=\"petstore\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "OBJ"
+        },
+        {
+          "expr": "slo:sli_error:ratio_rate5m{sloth_service=\"petstore\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "ERR"
+        },
+        {
+          "expr": "slo:current_burn_rate:ratio{sloth_service=\"petstore\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "BURN"
+        },
+        {
+          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"petstore\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "BUDGET"
+        }
+      ],
+      "title": "Petstore SLOs",
+      "transformations": [
+        {
+          "id": "seriesToColumns",
+          "options": { "byField": "sloth_slo" }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "__name__ 3": true,
+              "__name__ 4": true,
+              "__name__ 5": true,
+              "sloth_id": true,
+              "sloth_id 1": true,
+              "sloth_id 2": true,
+              "sloth_id 3": true,
+              "sloth_id 4": true,
+              "sloth_id 5": true,
+              "sloth_mode": true,
+              "sloth_service": true,
+              "sloth_service 1": true,
+              "sloth_service 2": true,
+              "sloth_service 3": true,
+              "sloth_service 4": true,
+              "sloth_service 5": true,
+              "sloth_spec": true,
+              "sloth_version": true,
+              "sloth_window": true,
+              "sloth_window 1": true,
+              "Value #INFO": true
+            },
+            "renameByName": {
+              "sloth_slo": "SLO",
+              "sloth_objective": "Objective %",
+              "Value #OBJ": "Objective",
+              "Value #ERR": "Current error ratio (5m)",
+              "Value #BURN": "Burn rate (5m)",
+              "Value #BUDGET": "Budget remaining"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "id": 101,
+      "title": "Error ratio & burn rate",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "spanNulls": true },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.0001 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "slo:sli_error:ratio_rate5m{sloth_service=\"petstore\"}",
+          "legendFormat": "{{sloth_slo}}",
+          "refId": "A"
+        },
+        {
+          "expr": "1 - slo:objective:ratio{sloth_service=\"petstore\"}",
+          "legendFormat": "budget {{sloth_slo}}",
+          "refId": "B"
+        }
+      ],
+      "title": "SLI error ratio (5m) vs error budget",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "spanNulls": true },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 14.4 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "slo:current_burn_rate:ratio{sloth_service=\"petstore\"}",
+          "legendFormat": "{{sloth_slo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Current burn rate (5m)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "id": 102,
+      "title": "Error budget remaining (30d)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "Remaining error budget for the 30-day rolling window (1 = full budget).",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 0.25 },
+              { "color": "green", "value": 0.5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 19 },
+      "id": 4,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"petstore\",sloth_slo=\"petstore-http-success-30d-0\"}",
+          "legendFormat": "success",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP success budget",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 0.25 },
+              { "color": "green", "value": 0.5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 19 },
+      "id": 5,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"petstore\",sloth_slo=\"petstore-mutating-latency-50ms-30d-0\"}",
+          "legendFormat": "mutating ≤50ms",
+          "refId": "A"
+        }
+      ],
+      "title": "Mutating latency budget",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 0.25 },
+              { "color": "green", "value": 0.5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 19 },
+      "id": 6,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"petstore\",sloth_slo=\"petstore-get-latency-25ms-30d-0\"}",
+          "legendFormat": "GET ≤25ms",
+          "refId": "A"
+        }
+      ],
+      "title": "GET latency budget",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1.2,
+          "custom": { "drawStyle": "line", "fillOpacity": 20, "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 25 },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"petstore\"}",
+          "legendFormat": "{{sloth_slo}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Error budget remaining over time",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 33 },
+      "id": 103,
+      "title": "Raw HTTP SLIs (supporting)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 34 },
+      "id": 8,
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"petstore-service\",status!~\"5..\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{application=\"petstore-service\"}[5m])), 1e-9)",
+          "legendFormat": "success ratio",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP success ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 34 },
+      "id": 9,
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_bucket{application=\"petstore-service\",method=~\"POST|PUT|DELETE\",le=\"0.05\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{application=\"petstore-service\",method=~\"POST|PUT|DELETE\"}[5m])), 1e-9)",
+          "legendFormat": "≤50ms",
+          "refId": "A"
+        }
+      ],
+      "title": "Mutating ≤50ms ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 34 },
+      "id": 10,
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_bucket{application=\"petstore-service\",method=\"GET\",le=\"0.025\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{application=\"petstore-service\",method=\"GET\"}[5m])), 1e-9)",
+          "legendFormat": "≤25ms",
+          "refId": "A"
+        }
+      ],
+      "title": "GET ≤25ms ratio",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["petstore", "slo", "sloth"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timezone": "browser",
+  "title": "Petstore SLO Overview",
+  "uid": "petstore-slo-overview",
+  "version": 1
+}
