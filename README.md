@@ -110,6 +110,8 @@ Grafana folder **Petstore** (anonymous viewer enabled):
 | [Petstore SLO Overview](http://localhost:3000/d/petstore-slo-overview) | `petstore-slo-overview` | Sloth burn rate, error budget, SLI ratios |
 | [Petstore HTTP SLIs](http://localhost:3000/d/petstore-http-slis) | `petstore-http-slis` | Raw request rate, success ratio, latency percentiles |
 
+![Petstore SLO Overview dashboard](docs/images/petstore-slo-overview.png)
+
 Prometheus targets should show both `otel-collector` and `petstore-direct` as **UP**:  
 http://localhost:9092/targets
 
