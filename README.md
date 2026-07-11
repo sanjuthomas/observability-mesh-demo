@@ -6,31 +6,54 @@ Use it to explore HTTP SLIs/SLOs end to end — from application metrics through
 
 ## Architecture
 
-```text
-                    ┌──────────────────────────────────────┐
-  load script ───►  │  petstore-service (WebFlux :9099)    │
-                    │  MongoDB · Actuator Prometheus       │
-                    │  Micrometer OTLP export              │
-                    └───────────────┬──────────────────────┘
-                                    │ scrape + OTLP
-                                    ▼
-                    ┌──────────────────────────────────────┐
-                    │  otel-collector                      │
-                    │  :4317/4318 (OTLP) · :8889 (/metrics)│
-                    └───────────────┬──────────────────────┘
-                                    │ scrape
-                                    ▼
-                    ┌──────────────────────────────────────┐
-                    │  Prometheus (:9092)                  │
-                    │  Sloth rules ← slo-catalog           │
-                    └───────────────┬──────────────────────┘
-                                    │
-                    ┌───────────────┴───────────────┐
-                    ▼                               ▼
-             Grafana (:3000)              SLO author (:9090)
-                                          SLO provisioner (:9097)
-                                          Postgres catalog (:5433)
+```mermaid
+flowchart TB
+  subgraph Clients
+    UI["Swagger / API clients"]
+    LOAD["load-petstore.py"]
+  end
+
+  subgraph Workload["Workload"]
+    PET["petstore-service<br/>Spring WebFlux :9099"]
+    MONGO[(MongoDB :27018)]
+    PET --- MONGO
+  end
+
+  subgraph Telemetry["Telemetry pipeline"]
+    OTEL["otel-collector<br/>OTLP :4317/:4318<br/>Prom exporter :8889"]
+    PROM["Prometheus :9092"]
+    GRAF["Grafana :3000"]
+  end
+
+  subgraph SLO["OpenSLO catalog bundle"]
+    AUTHOR["slo-author :9090"]
+    PROV["slo-provisioner :9097"]
+    PG[(Postgres :5433)]
+    AUTHOR --- PG
+    PROV --- PG
+  end
+
+  UI --> PET
+  LOAD --> PET
+
+  PET -->|"OTLP metrics"| OTEL
+  OTEL -->|"scrape /actuator/prometheus"| PET
+  PROM -->|"scrape :8889"| OTEL
+  PROM -.->|"optional direct scrape"| PET
+  GRAF -->|"PromQL / dashboards"| PROM
+
+  AUTHOR -->|"OpenSLO docs"| PG
+  PROV -->|"compile Sloth rules<br/>+ reload"| PROM
 ```
+
+**Two planes**
+
+| Plane | Flow |
+|-------|------|
+| **Metrics** | Petstore → Collector (OTLP + scrape) → Prometheus → Grafana |
+| **SLO control** | Author OpenSLO in catalog → Provisioner compiles Sloth rules → Prometheus evaluates burn/budget → Grafana SLO dashboard |
+
+Host ports and service roles are listed in [Services & ports](#services--ports).
 
 ## Prerequisites
 
